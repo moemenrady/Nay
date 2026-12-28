@@ -293,4 +293,23 @@ public function storeProduct(Request $request)
 
         return back()->with('success', 'Order status updated successfully.');
     }
+
+    public function indexUsers()
+    {
+        $users = \App\Models\User::latest()->get();
+        return view('admin.users.index', compact('users'));
+    }
+
+    public function deleteUser($id)
+    {
+        $user = \App\Models\User::findOrFail($id);
+
+        if (auth()->id() === $user->id) {
+            return back()->with('error', 'لا يمكنك حذف حسابك الحالي.');
+        }
+
+        $user->delete();
+
+        return back()->with('success', 'تم حذف المستخدم بنجاح.');
+    }
 }
