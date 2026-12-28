@@ -65,9 +65,22 @@ public function addApi(Request $request)
 
     $cart->load('items.product');
 
+    $meta = app(\App\Services\MetaConversionsService::class);
+    $metaEventId = $meta->generateEventId('atc');
+    $metaCustomData = [
+        'content_ids' => [(string) $product->id],
+        'content_type' => 'product',
+        'content_name' => $product->name,
+        'value' => (float) $product->price * (int) $qty,
+        'currency' => $meta->currency(),
+        'num_items' => (int) $qty,
+    ];
+    $meta->sendEvent('AddToCart', $metaCustomData, $metaEventId, $request);
+
     return response()->json([
         'message' => 'تمت الإضافة إلى السلة',
         'cart'    => $cart,
+        'meta_event' => array_merge($metaCustomData, ['event_id' => $metaEventId]),
     ]);
 }
 

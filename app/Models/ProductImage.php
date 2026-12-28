@@ -6,12 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductImage extends Model
 {
-  protected $fillable = ['image', 'product_id',];
+  protected $fillable = [
+    'product_id',
+    'image',
+    'color_name'
+  ];
+
   public function product()
   {
     return $this->belongsTo(Product::class);
   }
-
-
-
 }

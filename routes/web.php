@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CatalogFeedController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -7,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class,'create']);
 Route::get('collection/{id}', [CollectionController::class,'collection'])->name('collection.show');
 Route::get('search/', [HomeController::class,'search'])->name('search');
+Route::get('meta-catalog.csv', [CatalogFeedController::class, 'csv'])->name('meta.catalog.csv');
 
 
 
@@ -15,7 +17,6 @@ Route::get('search/', [HomeController::class,'search'])->name('search');
 require __DIR__.'/home.php';
 require __DIR__.'/products.php';
 require __DIR__.'/contact.php';
-require __DIR__.'/color.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/cart.php';
 require __DIR__.'/checkout.php';

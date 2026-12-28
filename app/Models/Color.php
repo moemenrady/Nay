@@ -6,12 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Color extends Model
 {
-    protected $fillable = ['name','hex','lab_l','lab_a','lab_b','model_3d'];
+    protected $fillable = ['name', 'hex', 'lab_l', 'lab_a', 'lab_b'];
 
-    public function products()
+
+    public function images()
     {
-        return $this->belongsToMany(Product::class);
+        return $this->hasMany(ProductImage::class);
     }
-
 }
-

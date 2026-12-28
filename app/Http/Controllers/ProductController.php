@@ -41,12 +41,29 @@ public function allProducts()
         'products' => $products
     ]);
   }
-public function show($id)
+public function show($id, \App\Services\MetaConversionsService $meta)
 {
     // استرجاع المنتج مع علاقة collection
     $product = Product::with('collection','images')->findOrFail($id);
 
-    return view("product.show", compact("product"));
+    $metaViewContent = [
+        'event_id' => $meta->generateEventId('vc'),
+        'content_ids' => [(string) $product->id],
+        'content_type' => 'product',
+        'content_name' => $product->name,
+        'value' => (float) $product->price,
+        'currency' => $meta->currency(),
+    ];
+
+    $meta->sendEvent('ViewContent', [
+        'content_ids' => $metaViewContent['content_ids'],
+        'content_type' => $metaViewContent['content_type'],
+        'content_name' => $metaViewContent['content_name'],
+        'value' => $metaViewContent['value'],
+        'currency' => $metaViewContent['currency'],
+    ], $metaViewContent['event_id']);
+
+    return view("product.show", compact("product", "metaViewContent"));
 }
 
 

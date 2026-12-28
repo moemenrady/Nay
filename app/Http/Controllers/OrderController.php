@@ -19,7 +19,7 @@ class OrderController extends Controller
         if ($order->user_id !== Auth::id()) abort(403);
         
         // حساب الديبوزت (15%)
-        $depositAmount = $order->total * 0.15;
+        $depositAmount = $order->total * 0.25;
         
         return view('orders.show', compact('order', 'depositAmount'));
     }

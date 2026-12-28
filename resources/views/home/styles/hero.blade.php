@@ -455,5 +455,26 @@
             border-radius: 20px;
             z-index: 10000;
         }
+        /* إخفاء نسخة الموبايل افتراضياً (للديسكوتوب) */
+.show-mobile {
+    display: none !important;
+}
+
+/* في الشاشات الأصغر من 768px */
+@media (max-width: 768px) {
+    .hide-mobile {
+        display: none !important;
+    }
+    .show-mobile {
+        display: block !important;
+    }
+    
+    /* لضمان أن صورة الموبايل في الأنيميشن تأخذ كامل الشاشة */
+    .polygon-reveal img.show-mobile {
+        object-fit: cover;
+        width: 100vw;
+        height: 100vh;
+    }
+}
     </style>
 @endpush

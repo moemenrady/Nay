@@ -13,4 +13,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('profile/', [ProfileController::class, 'index'])->name('profile');
     Route::get('profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('profile/update', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('profile/destroy', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
