@@ -36,4 +36,6 @@ Route::prefix('admin')->middleware('admin')->name('admin.')->group(function () {
   Route::get('colors/{color}/edit', [ColorController::class, 'edit'])->name('colors.edit');
   Route::put('colors/{color}', [ColorController::class, 'update'])->name('colors.update');
   Route::delete('colors/{color}', [ColorController::class, 'destroy'])->name('colors.destroy');
+
+  Route::view('guide', 'admin.guide')->name('guide');
 });

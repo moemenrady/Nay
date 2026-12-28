@@ -237,6 +237,11 @@
                         <i class="fa fa-image"></i> Site Cover Image
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.guide') }}" class="nav-link">
+                        <i class="fa fa-book-open"></i> دليل الاستخدام
+                    </a>
+                </li>
             </ul>
         </nav>
 
