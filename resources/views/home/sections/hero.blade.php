@@ -247,8 +247,7 @@
 
 <!-- قسم الهيرو -->
 @php
-    $publicHtmlHome = dirname(base_path()) . '/public_html/home';
-    $homeAssetDir = is_dir($publicHtmlHome) ? $publicHtmlHome : public_path('home');
+    $homeAssetDir = \App\Http\Controllers\AdminController::resolveAssetPath('home');
 
     $desktopFile = $homeAssetDir . '/base_image_desktop.png';
     $mobileFile = $homeAssetDir . '/base_image_mobile.png';

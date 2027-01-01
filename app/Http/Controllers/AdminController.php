@@ -13,10 +13,18 @@ use Illuminate\Support\Facades\DB;
 class AdminController extends Controller
 {
 
-    private function resolveAssetPath(string $subFolder): string
+    public static function resolveAssetPath(string $subFolder): string
     {
-        $publicHtmlRoot = dirname(base_path()) . '/public_html';
-        $baseDir = is_dir($publicHtmlRoot) ? $publicHtmlRoot : public_path();
+        $parentDir = dirname(base_path());
+
+        if (file_exists($parentDir . '/index.php')) {
+            $baseDir = $parentDir;
+        } elseif (file_exists($parentDir . '/public_html/index.php')) {
+            $baseDir = $parentDir . '/public_html';
+        } else {
+            $baseDir = public_path();
+        }
+
         $targetDir = rtrim($baseDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . ltrim($subFolder, DIRECTORY_SEPARATOR);
 
         if (!is_dir($targetDir)) {
