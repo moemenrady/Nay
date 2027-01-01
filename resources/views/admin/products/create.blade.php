@@ -173,27 +173,48 @@
                 </div>
             @endif
 
+            @if (session('error'))
+                <div
+                    style="background: var(--error-muted); color: #fff; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div
+                    style="background: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <ul style="margin: 0; padding-inline-start: 20px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
                 <div class="form-grid">
                     <div class="form-group">
                         <label>اسم المنتج</label>
-                        <input type="text" name="name" class="form-control" placeholder="أدخل اسم المنتج" required>
+                        <input type="text" name="name" class="form-control" value="{{ old('name') }}" placeholder="أدخل اسم المنتج" required>
                     </div>
 
                     <div class="form-group">
                         <label>السعر (ج.م)</label>
-                        <input type="number" name="price" class="form-control" placeholder="0.00" step="0.01"
+                        <input type="number" name="price" class="form-control" value="{{ old('price') }}" placeholder="0.00" step="0.01"
                             required>
                     </div>
 
                     <div class="form-group full-width">
                         <label>المجموعة (Collection)</label>
+                        @php($selectedCollection = old('collection_id', request('collection_id')))
                         <select name="collection_id" class="form-control" required>
-                            <option value="" disabled selected>-- اختر المجموعة --</option>
+                            <option value="" disabled {{ $selectedCollection ? '' : 'selected' }}>-- اختر المجموعة --</option>
                             @foreach ($collections as $collection)
-                                <option value="{{ $collection->id }}">{{ $collection->name }}</option>
+                                <option value="{{ $collection->id }}" {{ (string) $selectedCollection === (string) $collection->id ? 'selected' : '' }}>
+                                    {{ $collection->name }}
+                                </option>
                             @endforeach
                         </select>
                     </div>

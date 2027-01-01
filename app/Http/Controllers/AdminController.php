@@ -13,6 +13,19 @@ use Illuminate\Support\Facades\DB;
 class AdminController extends Controller
 {
 
+    private function resolveAssetPath(string $subFolder): string
+    {
+        $publicHtmlRoot = dirname(base_path()) . '/public_html';
+        $baseDir = is_dir($publicHtmlRoot) ? $publicHtmlRoot : public_path();
+        $targetDir = rtrim($baseDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . ltrim($subFolder, DIRECTORY_SEPARATOR);
+
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        return $targetDir;
+    }
+
     public function addProduct()
     {
         $collections = Collection::all();
@@ -27,19 +40,17 @@ public function storeProduct(Request $request)
             'name'             => 'required|string|max:255',
             'price'            => 'required|numeric|min:0',
             'collection_id'    => 'required|exists:collections,id',
-            'image'            => 'required|image',
+            'image'            => 'required|image|max:10240',
             'images'           => 'nullable|array',
-            'images.*'         => 'image',
+            'images.*'         => 'image|max:10240',
             'image_colors'     => 'nullable|array',
-            'image_colors.*'   => 'nullable|string|max:255', // تعديل الفاليديشن ليقبل نص
+            'image_colors.*'   => 'nullable|string|max:255',
         ]);
 
         DB::beginTransaction();
 
         try {
-            $path = '/home/u945870139/domains/nay-brand.shop/public_html/products';
-
-            // ... (كود حفظ الصورة الأساسية وإنشاء المنتج كما هو) ...
+            $path = $this->resolveAssetPath('products');
 
             $mainImage = $request->file('image');
             $mainImageName = time() . '_' . uniqid() . '.' . $mainImage->getClientOriginalExtension();
@@ -62,7 +73,7 @@ public function storeProduct(Request $request)
                     ProductImage::create([
                         'product_id' => $product->id,
                         'image'      => $imageName,
-                        'color_name' => $request->image_colors[$index] ?? null, // حفظ النص هنا
+                        'color_name' => $request->image_colors[$index] ?? null,
                     ]);
                 }
             }
@@ -75,11 +86,11 @@ public function storeProduct(Request $request)
             }
 
             DB::commit();
-            return back()->with('success', 'Added product successfully');
+            return back()->with('success', 'تم إضافة المنتج بنجاح');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', $e->getMessage());
         }
     }
 
@@ -91,20 +102,50 @@ public function storeProduct(Request $request)
             'name'             => 'required|string|max:255',
             'price'            => 'required|numeric|min:0',
             'collection_id'    => 'required|exists:collections,id',
-            'image'            => 'nullable|image',
+            'image'            => 'nullable|image|max:10240',
             'images'           => 'nullable|array',
-            'images.*'         => 'image',
+            'images.*'         => 'image|max:10240',
             'image_colors'     => 'nullable|array',
-            'image_colors.*'   => 'nullable|string|max:255', // تعديل الفاليديشن ليقبل نص
+            'image_colors.*'   => 'nullable|string|max:255',
             'deleted_images'   => 'nullable|array',
         ]);
 
         DB::beginTransaction();
 
         try {
-            $path = '/home/u945870139/domains/nay-brand.shop/public_html/products';
+            $path = $this->resolveAssetPath('products');
 
-            // ... (كود تحديث بيانات المنتج والصورة الأساسية وحذف الصور القديمة كما هو) ...
+            $product->name = $request->name;
+            $product->price = $request->price;
+            $product->collection_id = $request->collection_id;
+            $product->sold_out = $request->boolean('sold_out') ? 1 : 0;
+
+            if ($request->hasFile('image')) {
+                $oldImage = $product->image;
+                $mainImage = $request->file('image');
+                $mainImageName = time() . '_' . uniqid() . '.' . $mainImage->getClientOriginalExtension();
+                $mainImage->move($path, $mainImageName);
+                $product->image = $mainImageName;
+
+                if ($oldImage && file_exists($path . '/' . $oldImage)) {
+                    @unlink($path . '/' . $oldImage);
+                }
+            }
+
+            $product->save();
+
+            if ($request->filled('deleted_images')) {
+                $imagesToDelete = ProductImage::where('product_id', $product->id)
+                    ->whereIn('id', $request->deleted_images)
+                    ->get();
+
+                foreach ($imagesToDelete as $img) {
+                    if ($img->image && file_exists($path . '/' . $img->image)) {
+                        @unlink($path . '/' . $img->image);
+                    }
+                    $img->delete();
+                }
+            }
 
             // حفظ الصور الجديدة مع اسم اللون
             if ($request->hasFile('images')) {
@@ -115,7 +156,7 @@ public function storeProduct(Request $request)
                     ProductImage::create([
                         'product_id' => $product->id,
                         'image'      => $imageName,
-                        'color_name' => $request->image_colors[$index] ?? null, // حفظ النص هنا
+                        'color_name' => $request->image_colors[$index] ?? null,
                     ]);
                 }
             }
@@ -127,11 +168,11 @@ public function storeProduct(Request $request)
             ]);
 
             DB::commit();
-            return back()->with('success', 'Product updated successfully');
+            return back()->with('success', 'تم تحديث المنتج بنجاح');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', $e->getMessage());
         }
     }
     public function editProduct($id)
@@ -150,7 +191,7 @@ public function storeProduct(Request $request)
 
         try {
 
-            $path = '/home/u945870139/domains/nay-brand.shop/public_html/products';
+            $path = $this->resolveAssetPath('products');
 
             if (
                 $product->image &&
@@ -238,33 +279,27 @@ public function storeProduct(Request $request)
     public function updateHeroImage(Request $request)
     {
         $request->validate([
-            'desktop_image' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
-            'mobile_image'  => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
+            'desktop_image' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:10240',
+            'mobile_image'  => 'nullable|image|mimes:png,jpg,jpeg,webp|max:10240',
         ]);
 
-        // تحديد مسار الـ public_html بناءً على هيكل السيرفر الخاص بك
-        // نستخدم dirname(base_path()) للرجوع خطوة للخلف من مجلد المشروع إلى المجلد الرئيسي للموقع
-        $publicHtmlPath = dirname(base_path()) . '/public_html/home';
-
-        if (!file_exists($publicHtmlPath)) {
-            mkdir($publicHtmlPath, 0755, true);
+        if (!$request->hasFile('desktop_image') && !$request->hasFile('mobile_image')) {
+            return back()->with('error', 'من فضلك اختر صورة واحدة على الأقل للتحديث.');
         }
+
+        $homePath = $this->resolveAssetPath('home');
 
         // تحديث صورة الديسكتوب
         if ($request->hasFile('desktop_image')) {
-            $request->file('desktop_image')->move($publicHtmlPath, 'base_image_desktop.png');
+            $request->file('desktop_image')->move($homePath, 'base_image_desktop.png');
         }
 
         // تحديث صورة الموبايل
         if ($request->hasFile('mobile_image')) {
-            $request->file('mobile_image')->move($publicHtmlPath, 'base_image_mobile.png');
+            $request->file('mobile_image')->move($homePath, 'base_image_mobile.png');
         }
 
-        if (!$request->hasFile('desktop_image') && !$request->hasFile('mobile_image')) {
-            return back()->with('error', 'Please select at least one image to update.');
-        }
-
-        return back()->with('success', 'Hero images updated successfully in public_html');
+        return back()->with('success', 'تم تحديث صورة الغلاف بنجاح');
     }
 
 

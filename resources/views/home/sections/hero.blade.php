@@ -246,10 +246,26 @@
 <img src="{{ asset('nay_logo.png') }}" alt="Nay Logo" id="scroll-logo" class="hide">
 
 <!-- قسم الهيرو -->
+@php
+    $publicHtmlHome = dirname(base_path()) . '/public_html/home';
+    $homeAssetDir = is_dir($publicHtmlHome) ? $publicHtmlHome : public_path('home');
+
+    $desktopFile = $homeAssetDir . '/base_image_desktop.png';
+    $mobileFile = $homeAssetDir . '/base_image_mobile.png';
+
+    $desktopVersion = file_exists($desktopFile) ? filemtime($desktopFile) : time();
+    $mobileVersion = file_exists($mobileFile) ? filemtime($mobileFile) : $desktopVersion;
+    $hasMobileImage = file_exists($mobileFile);
+@endphp
 <section class="hero-section" id="main">
     <!-- الصورة الخلفية -->
-    <img src="{{ asset('home/base_image_desktop.png') }}" id="hero-image-bg" class="hero-image-bg"
-        alt="Hero Background">
+    <picture>
+        @if ($hasMobileImage)
+            <source media="(max-width: 767px)" srcset="{{ asset('home/base_image_mobile.png') }}?v={{ $mobileVersion }}">
+        @endif
+        <img src="{{ asset('home/base_image_desktop.png') }}?v={{ $desktopVersion }}" id="hero-image-bg" class="hero-image-bg"
+            alt="Hero Background">
+    </picture>
 
     <!-- طبقة التعتيم -->
     <div class="hero-dark-overlay"></div>

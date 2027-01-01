@@ -9,6 +9,22 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="alert alert-danger" style="border-radius: 10px; margin-bottom: 15px;">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger" style="border-radius: 10px; margin-bottom: 15px;">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="card-product">
 
             <div class="page-header">
